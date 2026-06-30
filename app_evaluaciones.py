@@ -107,25 +107,56 @@ with col_der:
                 try:
                     tema_extra = f"El tema específico es: {tema_sel}." if tema_sel else ""
                     
+                    if numero_grado <= 2:
+                        guia_dificultad = (
+                            "NIVEL: Primer ciclo inicial (6-7 años, recién alfabetizándose). "
+                            "Reglas estrictas: oraciones de máximo 6 palabras, una sola idea por consigna, "
+                            "vocabulario muy básico y concreto (objetos, animales, colores, familia), "
+                            "números solo del 1 al 10 en matemática, "
+                            "preferir marcar con una X, unir con flechas o encerrar el dibujo correcto antes que escribir, "
+                            "en Sociales y Naturales usar ejemplos muy simples de la casa y el barrio, "
+                            "una sola acción por consigna (ej: 'Marcá la X', no 'Marcá la X y escribí por qué'), "
+                            "cada consigna debe poder resolverse en segundos, sin razonamiento complejo."
+                        )
+                    elif numero_grado <= 4:
+                        guia_dificultad = (
+                            "NIVEL: Segundo ciclo inicial (8-9 años). "
+                            "Oraciones de máximo 10 palabras, consignas con un solo paso claro, "
+                            "vocabulario escolar simple y cotidiano, números hasta el 100 en matemática, "
+                            "respuestas cortas: completar una palabra, marcar opción, unir, "
+                            "ejemplos muy cercanos a la experiencia diaria del alumno."
+                        )
+                    else:
+                        guia_dificultad = (
+                            "NIVEL: Segundo ciclo avanzado (10-11 años). "
+                            "Oraciones de máximo 14 palabras, consignas con uno o dos pasos simples, "
+                            "vocabulario claro sin tecnicismos sin explicar, "
+                            "problemas de matemática con una sola operación principal por ejercicio, "
+                            "si se pide justificar, que sea con una oración corta."
+                        )
+
                     prompt_sistema = (
-                        "Sos una docente experta de nivel primario de la Provincia de Buenos Aires. "
-                        "Tu tarea es crear evaluaciones escolares de alta calidad, adaptadas al nivel cognitivo del grado indicado, "
-                        "alineadas al Diseño Curricular bonaerense. "
-                        "Las evaluaciones deben tener lenguaje claro, simple y apropiado para la edad del alumno. "
+                        "Sos una docente experta de nivel primario de la Provincia de Buenos Aires, especializada en "
+                        "adaptar el lenguaje y la complejidad de las consignas a la edad exacta del alumno. "
+                        "Tu prioridad número uno es que un chico de esa edad pueda LEER y ENTENDER la consigna sin ayuda del adulto. "
+                        "Si la pregunta no se entendería para un chico de esa edad, está mal hecha. "
+                        "Alineate al Diseño Curricular bonaerense pero sin usar jerga técnica en las consignas. "
                         "Incluí siempre un encabezado con: Nombre del alumno, Fecha, Grado. "
-                        "Numerá cada ejercicio claramente. "
-                        "Al final incluí una tabla de calificación con puntaje por ejercicio."
+                        "Numerá cada ejercicio claramente y dejá renglones o espacio en blanco para responder. "
+                        "Al final incluí una tabla de calificación simple con puntaje por ejercicio."
                     )
 
                     prompt_usuario = (
-                        f"Creá una evaluación de {area_sel} para {grado_sel} (alumnos de {edad} años). "
+                        f"Creá una evaluación de {area_sel} para {grado_sel} (alumnos de {edad} años exactos).\n\n"
+                        f"{guia_dificultad}\n\n"
                         f"Tipo de ejercicios: {tipo_sel}. "
                         f"Cantidad de ejercicios: {cant_ejercicios}. "
-                        f"{tema_extra} "
+                        f"{tema_extra}\n"
                         f"Docente: {nombre_docente if nombre_docente else 'Sin especificar'}. "
                         f"Escuela: {nombre_escuela if nombre_escuela else 'Sin especificar'}. "
-                        f"Fecha: {datetime.date.today().strftime('%d/%m/%Y')}. "
-                        "Usá lenguaje apropiado para la edad. Los ejercicios deben ser claros y con espacio para que el alumno escriba. "
+                        f"Fecha: {datetime.date.today().strftime('%d/%m/%Y')}.\n\n"
+                        "Antes de escribir cada consigna, pensá: '¿un chico de esta edad, leyendo solo, entendería "
+                        "qué tiene que hacer?'. Si la respuesta es no, simplificá. "
                         "Al final incluí una grilla de corrección para el docente."
                     )
 
