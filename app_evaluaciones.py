@@ -8,6 +8,75 @@ st.set_page_config(
     layout="wide"
 )
 
+# ==========================================
+# ESTILOS PERSONALIZADOS
+# ==========================================
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --primary: #7c3aed;
+    --primary-dark: #5b21b6;
+    --accent: #f59e0b;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+}
+
+html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
+
+.stApp { background: linear-gradient(180deg, #faf5ff 0%, #eef2ff 100%); }
+
+.app-header {
+    background: linear-gradient(120deg, var(--primary) 0%, var(--primary-dark) 100%);
+    padding: 1.75rem 2rem;
+    border-radius: 16px;
+    margin-bottom: 1rem;
+    box-shadow: 0 10px 30px -12px rgba(124, 58, 237, 0.45);
+}
+.app-header h1 { color: #ffffff !important; font-weight: 800; font-size: 1.9rem; margin: 0; }
+.app-header p { color: rgba(255,255,255,0.88) !important; font-size: 1rem; margin: 0.25rem 0 0 0; }
+
+[data-testid="stForm"], [data-testid="stVerticalBlockBorderWrapper"] {
+    background: var(--card-bg);
+    padding: 1.5rem 1.75rem;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 15px 35px -20px rgba(15, 23, 42, 0.25);
+}
+
+.stTabs [data-baseweb="tab-list"] { gap: 4px; background: #ffffff; padding: 6px; border-radius: 12px; border: 1px solid var(--border); }
+.stTabs [data-baseweb="tab"] { border-radius: 8px; padding: 10px 18px; font-weight: 600; color: var(--text-muted); }
+.stTabs [aria-selected="true"] { background: var(--primary) !important; color: #ffffff !important; }
+
+.stButton > button, .stDownloadButton > button {
+    border-radius: 10px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+}
+.stButton > button[kind^="primary"], .stFormSubmitButton > button[kind^="primary"], .stDownloadButton > button[kind^="primary"] {
+    background: linear-gradient(120deg, var(--primary), var(--primary-dark)) !important;
+    border: none !important;
+    color: #ffffff !important;
+}
+.stButton > button:hover, .stDownloadButton > button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -8px rgba(124,58,237,0.5);
+}
+
+[data-testid="stAlert"] { border-radius: 12px; }
+
+h2, h3 { color: var(--text-main); font-weight: 700; }
+hr { border-color: var(--border) !important; }
+</style>
+""", unsafe_allow_html=True)
+
 # Login
 if "autenticado" not in st.session_state:
     st.session_state.autenticado = False
@@ -18,15 +87,22 @@ DEMO_PASS = "evalua2026"
 if not st.session_state.autenticado:
     col1, col2, col3 = st.columns([1, 1.2, 1])
     with col2:
-        st.markdown("<br><br>", unsafe_allow_html=True)
-        st.markdown("<h1 style='text-align:center'>📝 EvaluaIA</h1>", unsafe_allow_html=True)
-        st.markdown("<h4 style='text-align:center;color:gray'>Generador de Evaluaciones para Nivel Primario</h4>", unsafe_allow_html=True)
         st.markdown("<br>", unsafe_allow_html=True)
+        st.markdown(
+            """
+            <div style='text-align:center; margin-bottom: 1.5rem;'>
+                <div style='font-size:3rem; line-height:1;'>📝</div>
+                <h1 style='color:#5b21b6; font-weight:800; margin:0.3rem 0 0 0;'>EvaluaIA</h1>
+                <p style='color:#64748b; font-size:1rem; margin-top:0.3rem;'>Generador de Evaluaciones para Nivel Primario</p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
         with st.form("login_form"):
             usuario = st.text_input("Usuario:", placeholder="docente")
             clave = st.text_input("Contraseña:", type="password", placeholder="••••••••")
             st.caption("ℹ️ Demo: usuario `docente` / contraseña `evalua2026`")
-            if st.form_submit_button("Ingresar", type="primary"):
+            if st.form_submit_button("Ingresar", type="primary", use_container_width=True):
                 if usuario == DEMO_USER and clave == DEMO_PASS:
                     st.session_state.autenticado = True
                     st.rerun()
@@ -43,15 +119,20 @@ except Exception:
 # Header
 col_titulo, col_logout = st.columns([5, 1])
 with col_titulo:
-    st.title("📝 EvaluaIA — Generador de Evaluaciones Primaria")
-    st.markdown("*Evaluaciones adaptadas al Diseño Curricular de la Provincia de Buenos Aires*")
+    st.markdown(
+        """
+        <div class="app-header">
+            <h1>📝 EvaluaIA — Generador de Evaluaciones Primaria</h1>
+            <p>Evaluaciones adaptadas al Diseño Curricular de la Provincia de Buenos Aires</p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 with col_logout:
-    st.markdown("<br>", unsafe_allow_html=True)
-    if st.button("🚪 Cerrar sesión"):
+    st.markdown("<br><br>", unsafe_allow_html=True)
+    if st.button("🚪 Cerrar sesión", use_container_width=True):
         st.session_state.autenticado = False
         st.rerun()
-
-st.markdown("---")
 
 # Mapeo de grados y edades
 GRADOS = {
@@ -81,17 +162,18 @@ TIPOS = [
 col_izq, col_der = st.columns([1, 1.5])
 
 with col_izq:
-    st.subheader("⚙️ Configuración de la Evaluación")
+    with st.container(border=True):
+        st.subheader("⚙️ Configuración de la Evaluación")
 
-    grado_sel = st.selectbox("Grado:", list(GRADOS.keys()))
-    area_sel = st.selectbox("Área Curricular:", AREAS)
-    tipo_sel = st.selectbox("Tipo de ejercicios:", TIPOS)
-    tema_sel = st.text_input("Tema específico (opcional):", placeholder="Ej: Los animales vertebrados, La suma y resta, etc.")
-    cant_ejercicios = st.slider("Cantidad de ejercicios:", min_value=3, max_value=10, value=5)
-    nombre_docente = st.text_input("Nombre del/la docente:", placeholder="Ej: Maestra Laura García")
-    nombre_escuela = st.text_input("Nombre de la escuela:", placeholder="Ej: Escuela N°5 San Pedro")
+        grado_sel = st.selectbox("Grado:", list(GRADOS.keys()))
+        area_sel = st.selectbox("Área Curricular:", AREAS)
+        tipo_sel = st.selectbox("Tipo de ejercicios:", TIPOS)
+        tema_sel = st.text_input("Tema específico (opcional):", placeholder="Ej: Los animales vertebrados, La suma y resta, etc.")
+        cant_ejercicios = st.slider("Cantidad de ejercicios:", min_value=3, max_value=10, value=5)
+        nombre_docente = st.text_input("Nombre del/la docente:", placeholder="Ej: Maestra Laura García")
+        nombre_escuela = st.text_input("Nombre de la escuela:", placeholder="Ej: Escuela N°5 San Pedro")
 
-    generar = st.button("✨ Generar Evaluación", type="primary", use_container_width=True)
+        generar = st.button("✨ Generar Evaluación", type="primary", use_container_width=True)
 
 with col_der:
     st.subheader("📄 Evaluación Generada")
