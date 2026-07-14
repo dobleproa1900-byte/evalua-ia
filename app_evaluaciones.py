@@ -1,5 +1,5 @@
 import streamlit as st
-from groq import Groq
+import anthropic
 import datetime
 
 st.set_page_config(
@@ -110,9 +110,9 @@ if not st.session_state.autenticado:
                     st.error("❌ Usuario o contraseña incorrectos.")
     st.stop()
 
-# Groq
+# Anthropic
 try:
-    client = Groq(api_key=st.secrets["GROQ_API_KEY"])
+    client = anthropic.Anthropic(api_key=st.secrets["ANTHROPIC_API_KEY"])
 except Exception:
     client = None
 
@@ -242,16 +242,17 @@ with col_der:
                         "Al final incluí una grilla de corrección para el docente."
                     )
 
-                    completion = client.chat.completions.create(
+                    respuesta = client.messages.create(
+                        model="claude-sonnet-4-6",
+                        max_tokens=8192,
+                        temperature=0.4,
+                        system=prompt_sistema,
                         messages=[
-                            {"role": "system", "content": prompt_sistema},
                             {"role": "user", "content": prompt_usuario}
                         ],
-                        model="llama-3.3-70b-versatile",
-                        temperature=0.4,
                     )
 
-                    evaluacion = completion.choices[0].message.content
+                    evaluacion = next(b.text for b in respuesta.content if b.type == "text")
                     st.session_state["evaluacion_generada"] = evaluacion
                     st.session_state["config_eval"] = {
                         "grado": grado_sel,
